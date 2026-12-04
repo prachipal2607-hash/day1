@@ -19,3 +19,83 @@ class Student:                    # blueprint called Student
 s = Student("Prach")   # create one student named Prach
 s.greet()              # make that student greet
 
+# =====================================================
+# DAY 4: GIT AND GITHUB CHEATSHEET
+# =====================================================
+
+# ---------- WHAT THEY ARE ----------
+# Git    = a tool on your laptop that saves "snapshots" (versions) of your project.
+# GitHub = a website that stores your project online (your portfolio).
+# commit = one saved snapshot, with a short message.
+# push   = upload your snapshots from laptop to GitHub.
+# pull   = download snapshots from GitHub to laptop.
+# origin = just a nickname for your GitHub link.
+# repo   = short for repository = a project folder tracked by Git.
+
+# ---------- BEFORE ANY GIT COMMAND ----------
+# 1. Open the terminal and go to your project folder.
+# 2. Type: pwd      -> check the path ends with your project folder name.
+# 3. The prompt should show (main) or (master) = Git is active here.
+# If pwd shows /c/Users/prach, you are in the WRONG folder. Do not run git add .
+
+# ---------- ONE-TIME SETUP (already done, never repeat) ----------
+# git config --global user.name "Your Name"
+# git config --global user.email "your@email.com"
+# Check it with:  git config --global user.name
+
+# ---------- START A NEW PROJECT (once per project) ----------
+# 1. cd into the project folder
+# 2. echo ".venv/" > .gitignore     (tells Git to skip the .venv folder)
+# 3. git init                       (turns this folder into a Git project)
+# 4. git add .                      (select all files for the snapshot)
+# 5. git commit -m "first commit"   (save the snapshot)
+# 6. Create an EMPTY repo on github.com (no README, no .gitignore)
+# 7. git branch -M main             (name the branch main)
+# 8. git remote add origin https://github.com/USERNAME/REPO.git
+# 9. git push -u origin main        (first upload)
+
+# ---------- DAILY CYCLE (use this 95% of the time) ----------
+# git add .                         # select everything I changed
+# git commit -m "what I changed"    # save snapshot with a message
+# git push                          # upload to GitHub
+# Always in this order: add, commit, push.
+
+# ---------- CHECKING COMMANDS (safe, use anytime) ----------
+# git status    -> shows what changed. "working tree clean" = everything saved.
+# git log       -> shows past commits (press q to exit)
+# pwd           -> where am I?
+# ls            -> what files are here?
+
+# ---------- ERRORS I MET AND THE FIX ----------
+# 1. Flood of "warning: LF will be replaced by CRLF" after git add .
+#    Cause: I was in the wrong folder (/c/Users/prach).
+#    Fix:   Ctrl + C, then:  rm -rf .git   then cd into the right folder.
+#
+# 2. "push rejected ... (fetch first)"
+#    Cause: GitHub has a file my laptop does not (like a README).
+#    Fix:   git pull origin main --rebase    then    git push -u origin main
+#
+# 3. "cd: No such file or directory"
+#    Cause: typo in the folder name (I typed Dekstop instead of Desktop).
+#    Fix:   use Tab to autocomplete folder names.
+#
+# 4. "set-content: command not found"
+#    Cause: I was in Git Bash, not PowerShell. They use different commands.
+#    PowerShell: ni file.py       Git Bash: touch file.py
+#    Both:       pwd, ls, cd, mkdir
+#
+# 5. "python day3.py: can't open file"
+#    Cause: file was saved without .py (it was named day3).
+#    Fix:   ren day3 day3.py   (PowerShell)    mv day3 day3.py   (Git Bash)
+
+# ---------- TERMINAL KEYS ----------
+# Ctrl + C = stop whatever is running
+# Tab      = autocomplete file/folder names
+# Up arrow = bring back the previous command
+# call an API and save to CSV
+import requests, csv
+data = requests.get("https://api.github.com/users/octocat").json()
+with open("result.csv", "w", newline="") as f:
+    writer = csv.writer(f)
+    writer.writerow(["name", "public_repos"])
+    writer.writerow([data["name"], data["public_repos"]])
