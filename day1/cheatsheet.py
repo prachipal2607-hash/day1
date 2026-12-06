@@ -99,3 +99,12 @@ with open("result.csv", "w", newline="") as f:
     writer = csv.writer(f)
     writer.writerow(["name", "public_repos"])
     writer.writerow([data["name"], data["public_repos"]])
+    # SQL
+# SELECT col1, col2 FROM table;            -> pick columns
+# SELECT * FROM table WHERE age > 18;      -> filter rows
+# ... ORDER BY name;                       -> sort
+# ... LIMIT 5;                             -> only first 5 rows
+# SELECT * FROM a JOIN b ON a.id = b.a_id; -> combine two tables
+# Cosine similarity = dot(a,b) / (|a| * |b|)
+# 1 = same direction (similar meaning), 0 = unrelated
+# Used in RAG to find documents similar to a question
