@@ -108,3 +108,12 @@ with open("result.csv", "w", newline="") as f:
 # Cosine similarity = dot(a,b) / (|a| * |b|)
 # 1 = same direction (similar meaning), 0 = unrelated
 # Used in RAG to find documents similar to a question
+# Calling an AI model (Groq)
+# 1. Key lives in .env as GROQ_API_KEY=...  (never in code, never on GitHub)
+# 2. load_dotenv() reads .env, os.getenv("GROQ_API_KEY") gets the key
+# 3. client.chat.completions.create(model=..., messages=[...]) sends the question
+# 4. response.choices[0].message.content is the answer text
+# If pip is blocked on Windows: python -m pip install <package>
+# temperature: controls randomness of the model's answer
+# 0   = predictable, same-ish answer each time (use for agents, facts, code)
+# 1+  = more random and creative (use for brainstorming)
