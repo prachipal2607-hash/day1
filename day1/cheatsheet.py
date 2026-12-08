@@ -116,4 +116,35 @@ with open("result.csv", "w", newline="") as f:
 # If pip is blocked on Windows: python -m pip install <package>
 # temperature: controls randomness of the model's answer
 # 0   = predictable, same-ish answer each time (use for agents, facts, code)
-# 1+  = more random and creative (use for brainstorming)
+# 1+  = more random and creative (use for brainstorming) Remember: the system prompt sets the AI's role and rules. Be specific about what to do and what to avoid.
+# =====================================================
+# MONTH 2: PROMPTING AND TOOL USE
+# =====================================================
+
+# ---------- SYSTEM PROMPT (step 1) ----------
+# Think: a job description given to the AI before the user's question.
+# messages = [
+#     {"role": "system", "content": "You are a strict maths tutor. Never give the final answer."},
+#     {"role": "user",   "content": "What is 15 times 12?"},
+# ]
+# system = rules and role (standing instruction)
+# user   = the actual question
+# Good prompts: say what TO do and what NOT to do. Be specific.
+# Same question + different system prompt = different behavior.
+
+# ---------- STRUCTURED OUTPUT (step 2) ----------
+# Think: turning a messy sentence into a filled-in form.
+# Why: code can use a dictionary, but not a paragraph of text.
+# response = client.chat.completions.create(
+#     model="openai/gpt-oss-120b",
+#     messages=[
+#         {"role": "system", "content": "Reply only with JSON using keys: name, city, age (a number)."},
+#         {"role": "user", "content": "Hi, I'm Prachi, I'm 20 and I live in Mumbai."},
+#     ],
+#     response_format={"type": "json_object"},   # forces valid JSON
+# )
+# data = json.loads(response.choices[0].message.content)   # text -> dictionary
+# print(data["name"], data["age"] + 1)
+# The word "JSON" must appear in the prompt, or the call can fail.
+# Always `import json` at the top.
+#Remember: system = rules, user = question; ask for JSON when code needs to read the answer; json.loads turns the text into a dictionary.
