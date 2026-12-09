@@ -148,3 +148,31 @@ with open("result.csv", "w", newline="") as f:
 # The word "JSON" must appear in the prompt, or the call can fail.
 # Always `import json` at the top.
 #Remember: system = rules, user = question; ask for JSON when code needs to read the answer; json.loads turns the text into a dictionary.
+# ---------- TOOL CALLING (step 3) ----------
+# Think: the AI is a receptionist who can't open the filing cabinet.
+# It writes a NOTE ("please look up order A999"). YOUR CODE runs the
+# function and hands the result back. Then the AI answers in words.
+#
+# The AI never runs code itself. It only asks.
+#
+# 1. Write a normal Python function:
+#    def get_order_status(order_id): ...
+# 2. Describe it for the AI (name, what it does, inputs). The AI can't see
+#    your code, so a clear description helps it pick the right tool:
+#    tools = [{"type": "function", "function": {"name": ..., "description": ...,
+#              "parameters": {"type": "object", "properties": {...}, "required": [...]}}}]
+# 3. Send question + tools:
+#    response = client.chat.completions.create(model=..., messages=messages, tools=tools)
+#    message = response.choices[0].message
+# 4. If the AI wants a tool, message.tool_calls is not empty (None = it answered directly):
+#    tool_call = message.tool_calls[0]
+#    args = json.loads(tool_call.function.arguments)    # text -> dictionary
+#    result = get_order_status(args["order_id"])        # YOUR code runs it
+# 5. Send the result back and ask again:
+#    messages.append(message)
+#    messages.append({"role": "tool", "tool_call_id": tool_call.id, "content": result})
+#    final = client.chat.completions.create(model=..., messages=messages, tools=tools)
+#    print(final.choices[0].message.content)
+#
+# Typos I hit: tool_calls (not tools_calls), message vs messages,
+# and the "role" key missing from a message.
