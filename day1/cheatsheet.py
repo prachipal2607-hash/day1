@@ -201,3 +201,22 @@ with open("result.csv", "w", newline="") as f:
 #
 # Bug I hit: printed None because one round wasn't enough. Fix = the loop.
 #Remember: the AI has no memory, so you resend the history. Loop until no tool is requested, with a safety limit. Handle errors, and log tokens and time.
+# ---------- MULTI-TOOL ASSISTANT (step 5) ----------
+# Several tools: the AI picks one based on each tool's DESCRIPTION.
+# Vague descriptions = wrong tool. Say when NOT to use it
+# (e.g. "Only use when the user clearly asks to cancel").
+#
+# TOOL_FUNCTIONS = {"name": function, ...}   # phone book: name -> real function
+# result = TOOL_FUNCTIONS[tool_call.function.name](args["order_id"])
+#
+# A tool can CHANGE data (cancel_order edits ORDERS). That's what makes
+# an agent act on the world, not just talk. Put the business rules inside
+# the function (can't cancel a delivered order); don't trust the AI to
+# enforce them.
+#
+# FAILURE I SAW: asked "what can you do?", the AI claimed abilities it
+# doesn't have (products, payments). Fix = system prompt listing exactly
+# what it can do and telling it to refuse the rest.
+#
+# COST: tool descriptions are resent on every call and count as tokens.
+# More tools = more tokens per call, even when no tool is used.
