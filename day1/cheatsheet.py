@@ -176,3 +176,28 @@ with open("result.csv", "w", newline="") as f:
 #
 # Typos I hit: tool_calls (not tools_calls), message vs messages,
 # and the "role" key missing from a message.
+# ---------- MAKING AN AGENT STURDY (step 4) ----------
+# Think: the AI has NO memory. Every call is a new conversation, like a waiter
+# with amnesia. So we hand over the whole notebook (messages) and the tool
+# list (tools) every time.
+#
+# THE AGENT LOOP:
+#   for _ in range(5):                       # safety brake: max 5 rounds
+#       response = client.chat.completions.create(model=..., messages=messages, tools=tools)
+#       message = response.choices[0].message
+#       if not message.tool_calls:           # no tool wanted = final answer
+#           break
+#       messages.append(message)             # keep the AI's note in the history
+#       for tool_call in message.tool_calls: # run each tool it asked for
+#           ... messages.append({"role": "tool", "tool_call_id": ..., "content": result})
+#   return message.content
+#
+# try/except around the tool: if it fails, send the error text back as the
+# result instead of crashing (like try/catch in Java).
+#
+# LOGGING: time.time() before and after = seconds.
+# response.usage.total_tokens = tokens used (add them up across calls).
+# More rounds + longer history = more tokens = more cost.
+#
+# Bug I hit: printed None because one round wasn't enough. Fix = the loop.
+#Remember: the AI has no memory, so you resend the history. Loop until no tool is requested, with a safety limit. Handle errors, and log tokens and time.
