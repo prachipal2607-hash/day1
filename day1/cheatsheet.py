@@ -220,3 +220,27 @@ with open("result.csv", "w", newline="") as f:
 #
 # COST: tool descriptions are resent on every call and count as tokens.
 # More tools = more tokens per call, even when no tool is used.
+# ---------- HOW TRANSFORMERS WORK (Month 1 theory) ----------
+# text -> TOKENS -> EMBEDDINGS (vectors) -> ATTENTION layers -> next-token probabilities
+#
+# token      = small piece of text (the unit models count and bill by)
+# embedding  = a token turned into a vector; similar meaning = similar direction
+#              (compare with cosine similarity)
+# attention  = each token looks at the others and weights how relevant they are.
+#              "it" in a sentence gets linked to the noun it refers to.
+# multi-head = several attentions run in parallel, each can notice a different kind
+#              of relationship (grammar, meaning, position...)
+# layers     = attention + processing, stacked many times -> deeper understanding
+# output     = a probability for every possible next token; one is picked, added
+#              to the text, and the process repeats. TEMPERATURE reshapes these
+#              probabilities (0 = take the likeliest, high = more random).
+#
+# Why transformers beat older models (RNNs): they look at ALL tokens at once
+# (parallel, fast to train) and connect far-apart words directly.
+#
+# context window = the maximum number of tokens the model can look at at once.
+#                  Your messages list + tool descriptions must fit inside it.
+#
+# Types: encoder-only (BERT, good at understanding text),
+#        decoder-only (GPT-style chat models, generate text one token at a time),
+#        encoder-decoder (original design, used for translation).
