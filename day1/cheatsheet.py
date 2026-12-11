@@ -244,3 +244,49 @@ with open("result.csv", "w", newline="") as f:
 # Types: encoder-only (BERT, good at understanding text),
 #        decoder-only (GPT-style chat models, generate text one token at a time),
 #        encoder-decoder (original design, used for translation).
+# =====================================================
+# MONTH 3: MCP (MODEL CONTEXT PROTOCOL)
+# =====================================================
+# Think: USB-C for AI tools. A SERVER holds tools and announces them.
+# A CLIENT (the AI app) asks "what tools do you have?" and calls them.
+# Month 2: I wrote tool descriptions and a TOOL_FUNCTIONS phone book by hand.
+# Month 3: the server builds the descriptions; the client just asks for them.
+#
+# ---------- THE SERVER (order_server.py) ----------
+# from mcp.server.fastmcp import FastMCP
+# mcp = FastMCP("orders")
+#
+# @mcp.tool()                                  # registers the function as a tool
+# def get_order_status(order_id: str) -> str:
+#     """Look up the current status of an order"""   # docstring = description the AI reads
+#     ...
+#
+# if __name__ == "__main__":
+#     mcp.run()
+# Type hints (order_id: str) become the tool's input definition automatically.
+# NEVER print() inside a server: it talks through its output channel.
+#
+# ---------- THE CLIENT ----------
+# params = StdioServerParameters(command=sys.executable, args=["order_server.py"])
+# async with stdio_client(params) as (read, write):
+#     async with ClientSession(read, write) as session:
+#         await session.initialize()
+#         mcp_tools = await session.list_tools()          # "what can you do?"
+#         result = await session.call_tool(name, args)    # run a tool
+#         text = result.content[0].text
+# Reshape each tool for Groq: name = t.name, description = t.description,
+# parameters = t.inputSchema.
+# async/await = wait for a reply without freezing. Copy the pattern for now.
+#
+# ---------- WHY IT MATTERS ----------
+# Add a tool ONLY in the server and the agent finds it by asking. No agent
+# code changes. Any MCP client can reuse the same server.
+#
+# ---------- BUGS I HIT ----------
+# - mcp.client.studio -> it is stdio (module name must match)
+# - "Connection closed": the server crashed on start. Run the server file
+#   directly with python order_server.py to see the real error.
+# - mcp 2.x renamed FastMCP, so tutorials broke. Fix: pip install "mcp[cli]<2"
+#   (pin versions so old code keeps working).
+# - Wrong order id (a101 vs A101): Python compares text exactly.
+# - Data lives in the server's memory, so changes vanish when it stops.
