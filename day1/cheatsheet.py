@@ -290,3 +290,72 @@ with open("result.csv", "w", newline="") as f:
 #   (pin versions so old code keeps working).
 # - Wrong order id (a101 vs A101): Python compares text exactly.
 # - Data lives in the server's memory, so changes vanish when it stops.
+# ---------- MCP: SMALLEST WORKING EXAMPLE ----------
+# Two files. Server = holds a tool. Client = asks for tools and calls one.
+#
+# ===== demo_server.py =====
+# from mcp.server.fastmcp import FastMCP
+#
+# mcp = FastMCP("demo")
+#
+# @mcp.tool()
+# def add(a: int, b: int) -> int:
+#     """Add two numbers"""
+#     return a + b
+#
+# if __name__ == "__main__":
+#     mcp.run()
+#
+# ===== demo_client.py =====
+# import asyncio
+# import sys
+# from mcp import ClientSession, StdioServerParameters
+# from mcp.client.stdio import stdio_client
+#
+# async def main():
+#     params = StdioServerParameters(command=sys.executable, args=["demo_server.py"])
+#     async with stdio_client(params) as (read, write):
+#         async with ClientSession(read, write) as session:
+#             await session.initialize()
+#             tools = await session.list_tools()
+#             print([t.name for t in tools.tools])             # ['add']
+#             result = await session.call_tool("add", {"a": 2, "b": 3})
+#             print(result.content[0].text)                    # 5
+#
+# asyncio.run(main())
+#
+# Run: python demo_client.py   (the client starts the server by itself)
+#
+# ===== THE 5-STEP RECIPE =====
+# 1. python -m pip install "mcp[cli]<2"
+# 2. Server: FastMCP("name"), then @mcp.tool() on each function,
+#    with type hints and a docstring (these become the tool's description).
+# 3. Server ends with: if __name__ == "__main__": mcp.run()
+# 4. Client: stdio_client -> ClientSession -> initialize().
+# 5. list_tools() to see tools, call_tool(name, {args}) to run one.
+# ---------- TOOLS THAT CALL REAL APIs (Month 3, step 2) ----------
+# A tool can do anything Python can: read files, call APIs, query a database.
+# The AI picks the tool from its docstring; the arguments come from the
+# user's sentence (e.g. the username), NOT from the server code.
+#
+# @mcp.tool()
+# def get_github_profile(username: str) -> str:
+#     """Get the display name and number of public repositories for a GitHub username"""
+#     r = requests.get(f"https://api.github.com/users/{username}", timeout=10)
+#     if r.status_code != 200:                       # 200 = success, 404 = not found
+#         return f"Could not find GitHub user {username}"
+#     data = r.json()
+#     return f"{data.get('name') or username} has {data['public_repos']} public repositories"
+#
+# GOOD HABITS FOR TOOLS THAT CALL THE OUTSIDE WORLD:
+# - timeout=10      -> never let a slow site hang the agent
+# - check r.status_code, and return a CLEAR message on failure so the AI
+#   can explain it instead of crashing
+# - the AI chooses the arguments, so never trust them blindly (validate
+#   them before use)
+# - the public GitHub API only sees PUBLIC repos, and has a request limit
+#   when you are not logged in
+# - the system prompt must allow the new kind of question, or the AI may
+#   refuse it ("order-support assistant" would have refused GitHub questions)
+#
+# Result I saw: one agent, two unrelated tool families, no agent code changed.

@@ -11,9 +11,9 @@ load_dotenv()
 client =Groq(api_key=os.getenv("GROQ_API_KEY"))
 MODEL="openai/gpt-oss-120b"
 
-SYSTEM =(
-    "You are an order-support assistant . You can ONLY use your tools."
-    "If asked about anything elsel, say you can't help with that."
+SYSTEM = (
+    "You are a helpful assistant. Use your tools to answer questions. "
+    "If a question needs something your tools cannot do, say you can't help with that."
 )
 async def ask(session,tools,question):
     messages=[
@@ -63,9 +63,10 @@ async def main():
                 for t in mcp_tools.tools
             ]
 
-            print(await ask(session, tools, "When will order A101 arrive?"))
-            print(await ask(session, tools, "What is the status of A102?"))
-            print(await ask(session, tools, "Please cancel A102."))
+            print(await ask(session, tools, "How many public repos does octocat have on GitHub?"))
+            print(await ask(session, tools, "What is the status of order A101?"))
+            print(await ask(session, tools, "How many repos does the user nosuchuser-zzz-98765 have?"))
+            print(await ask(session, tools, "How many public repos does prachipal2607-hash have on GitHub?"))
 
 
 asyncio.run(main())     
