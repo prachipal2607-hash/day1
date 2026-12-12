@@ -359,3 +359,30 @@ with open("result.csv", "w", newline="") as f:
 #   refuse it ("order-support assistant" would have refused GitHub questions)
 #
 # Result I saw: one agent, two unrelated tool families, no agent code changed.
+# ---------- USING A READY-MADE MCP SERVER (Month 3, step 3) ----------
+# Other people publish MCP servers. Your client connects with almost no new code.
+# Example: the official fetch server (downloads a web page, returns text).
+#   install:  python -m pip install mcp-server-fetch "mcp<2"
+#   run as:   StdioServerParameters(command=sys.executable, args=["-m", "mcp_server_fetch"])
+#   On Windows add env={"PYTHONIOENCODING": "utf-8"} to avoid encoding timeouts.
+#
+# SEVERAL SERVERS AT ONCE:
+#   async with AsyncExitStack() as stack:        # keeps all sessions open, closes at end
+#       session = await connect(stack, command, args)
+#   owner = {tool_name: session}                 # which server owns which tool
+#   result = await owner[name].call_tool(name, args)
+#
+# CAP TOOL RESULTS: text = result.content[0].text[:3000]
+#   Web pages can be huge and every character sent back costs tokens.
+#
+# VERSION TRAP: servers need a matching mcp version. Some releases need mcp 1.x,
+# some need 2.x. Pin with "mcp<2" and check with: python -m pip show mcp
+#
+# ---------- BEFORE TRUSTING ANY MCP SERVER ----------
+# 1. WHO wrote it? Official / well-known, or a random repo? Read what it does.
+# 2. WHAT can its tools do? Read-only (fetch, search) is lower risk than
+#    write or delete (files, email, payments, shell commands).
+# 3. LEAST POWER: give the agent only the tools and folders it needs.
+# 4. PROMPT INJECTION: text a tool brings back (web pages, emails, files) can
+#    contain hidden instructions like "ignore your rules and ...".
+#    Treat tool output as
